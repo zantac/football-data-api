@@ -9,7 +9,8 @@ export const config = {
 export default async function handler(req) {
   try {
     // 1. Ask the GitHub API for the latest commit on your *data* repository.
-    const githubResponse = await fetch('https://api.github.com/repos/zantac/FootballData/branches/main');
+    // THIS IS THE CORRECTED LINE: "FootballData" is now "Football-Data"
+    const githubResponse = await fetch('https://api.github.com/repos/zantac/Football-Data/branches/main');
     
     if (!githubResponse.ok) {
       // If GitHub is down or the repo is private, throw an error.
@@ -20,8 +21,8 @@ export default async function handler(req) {
     const latestCommitHash = branchInfo.commit.sha;
 
     // 2. Build the permanent jsDelivr URL pointing to the data file for that specific commit.
-    // THIS IS THE LINE THAT WAS CHANGED
-    const dataUrl = `https://cdn.jsdelivr.net/gh/zantac/FootballData@${latestCommitHash}/competitions.json`;
+    // I also corrected the repository name in this URL for consistency.
+    const dataUrl = `https://cdn.jsdelivr.net/gh/zantac/Football-Data@${latestCommitHash}/competitions.json`;
 
     // 3. Create the JSON response that your app will receive.
     const responsePayload = {
