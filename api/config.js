@@ -9,8 +9,16 @@ export const config = {
 export default async function handler(req) {
   try {
     // 1. Ask the GitHub API for the latest commit on your *data* repository.
-    // THIS IS THE CORRECTED LINE: "FootballData" is now "Football-Data"
-    const githubResponse = await fetch('https://api.github.com/repos/zantac/Football-Data/branches/main');
+    const githubResponse = await fetch(
+      'https://api.github.com/repos/zantac/Football-Data/branches/main',
+      {
+        // THIS IS THE NEW PART: We add headers for authentication.
+        headers: {
+          // This uses the GITHUB_TOKEN environment variable you created in Vercel.
+          Authorization: `token ${process.env.GITHUB_TOKEN}`,
+        },
+      }
+    );
     
     if (!githubResponse.ok) {
       // If GitHub is down or the repo is private, throw an error.
@@ -21,7 +29,6 @@ export default async function handler(req) {
     const latestCommitHash = branchInfo.commit.sha;
 
     // 2. Build the permanent jsDelivr URL pointing to the data file for that specific commit.
-    // I also corrected the repository name in this URL for consistency.
     const dataUrl = `https://cdn.jsdelivr.net/gh/zantac/Football-Data@${latestCommitHash}/competitions.json`;
 
     // 3. Create the JSON response that your app will receive.
@@ -30,9 +37,6 @@ export default async function handler(req) {
     };
     
     // 4. Return the response.
-    // The 'Cache-Control' header is the magic part:
-    // It tells Vercel's CDN to cache this response for 5 minutes (300 seconds).
-    // This is fast enough for updates, and protects you from hitting API limits.
     return new Response(JSON.stringify(responsePayload), {
       status: 200,
       headers: {
